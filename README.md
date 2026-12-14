@@ -1,78 +1,55 @@
-# Amplify Storage Browser React+Vite Starter Template
+# MAB client upload portal
 
-This repository provides a starter template for creating applications with Storage Browser for S3 using React+Vite and AWS Amplify, emphasizing easy setup for authentication and S3 capabilities.
+An authenticated portal for sending project files to Middle Author Bioinformatics. React and Vite provide the frontend; Amplify Gen 2 provides Cognito sign-in and private S3 storage.
 
-## Overview
+## Uploading files
 
-This template equips you with a foundational React application integrated with AWS Amplify Auth and Storage Browser, streamlined for scalability and performance. It is ideal for developers looking to jumpstart their Storage Browser project with pre-configured AWS services like Cognito and S3.
+- Choose files, choose a folder, or drag individual files onto the upload area. Uploads start automatically, with two files in progress at a time. Up to 1,000 files can be selected at once.
+- Each file has its own progress and outcome. Larger files can be paused and resumed while this page remains open. Temporary connection/server errors get up to two automatic retries; an expired session gets one forced refresh. Use **Retry failed uploads** to retry failures without resending successes.
+- The report appears automatically. Copy the full report, only successful filenames, or only failed filenames. A text download and a manual clipboard fallback are also provided. AWS error codes and request IDs, when available, are included for support.
+- Keep the page open and the computer awake. Reports survive a refresh in the same tab when browser storage is available; file contents do not. Unfinished entries are marked **Interrupted** and must be selected again. Failed/interrupted means completion was not confirmed; if a connection dropped during finalization, an object may already exist in S3.
+- Start a new report after saving any receipt you need. Reports contain filenames, sizes, destinations, and error details, scoped to the signed-in account in this tab's `sessionStorage`. They are not a permanent server-side upload history.
 
-## Features
+## Storage layout
 
-- **Authentication**: Setup with Amazon Cognito for secure user authentication with email login.   
-   - More info on how to setup and configuration option: https://docs.amplify.aws/react/build-a-backend/auth/set-up-auth/
-- **Storage**: Configured with multiple S3 buckets and granular access controls. The sample is configured with
-  - Default storage bucket with public, admin, and private access paths
-  - Secondary storage bucket with separate backup paths.
-  - More info on how to setup : https://docs.amplify.aws/react/build-a-backend/storage/set-up-storage/#building-your-storage-backend
-- **UI Components**: Pre-integrated Amplify UI React components including:
-  - Authenticator for sign-in/sign-up flows
-      - More info : https://ui.docs.amplify.aws/react/connected-components/authenticator
-  - Storage Browser for S3 file management.
-      - More info : https://ui.docs.amplify.aws/react/connected-components/storage/storage-browser
+New files use:
 
-## Project Structure
-
-```
-├── amplify/                  # Amplify Gen 2 backend configuration
-│   ├── auth/                 # Authentication configuration
-│   ├── storage/              # S3 storage configuration
-│   └── backend.ts            # Main backend definition
-├── src/
-│   ├── App.tsx               # Main application component
-│   └── main.tsx              # Application entry point
-└── package.json              # Project dependencies
+```text
+private/<Cognito identity ID>/transfers/<batch ID>/<file ID>/<original filename or folder path>
 ```
 
-## Getting Started
+Original filenames are retained. Unique folders prevent same-name files from overwriting one another, even within a single selection. Existing objects at the old `private/<identity>/<filename>` paths are retained. Download scripts should traverse the private prefix recursively; the receipt contains each new upload's exact path.
 
-### Installation
+Access remains limited to the caller's own identity prefix. The authenticated role can also abort incomplete multipart uploads within that prefix. A lifecycle rule removes abandoned multipart parts after one day; it does not expire completed project files.
 
-1. Clone this repository
-   ```bash
-   git clone <repository-url>
-   cd sample-amplify-storage-browser
-   ```
+## Development and checks
 
-2. Install dependencies
-   ```bash
-   npm install
-   ```
+Use Node.js 20.6+ or a newer version supported by your Amplify build environment.
 
-3. Initialize and deploy the Amplify backend
-   ```bash
-   npx ampx sandbox
-   ```
+```bash
+npm ci
+npx ampx sandbox
+npm run dev
+```
 
-4. Start the development server
-   ```bash
-   npm run dev
-   ```
+The sandbox generates the ignored `amplify_outputs.json`. Use real outputs from the intended environment when connecting to AWS; never commit test placeholders or credentials.
 
-## Deploying to AWS
+```bash
+npm test
+npm run lint
+npm run build
+npx tsc --noEmit -p amplify/tsconfig.json
+```
 
-For detailed instructions on deploying your application, refer to the [deployment section](https://docs.amplify.aws/react/start/quickstart/#deploy-a-fullstack-app-to-aws) of our documentation.
+Tests simulate uploads without sending project data to AWS. They cover the queue, concurrency, error handling, retries, cancellation, duplicate filenames, session refresh, offline queues, pause/resume, report recovery, React file selection and clipboard behavior, and synthesized IAM/lifecycle settings.
 
-## Contributing
+## Deployment and support
 
-See [CONTRIBUTING](CONTRIBUTING.md) for more information.
+Deploy both frontend and backend changes through the existing Amplify Gen 2 workflow. The backend adds multipart cancellation permission and incomplete-part cleanup to the existing bucket without renaming storage or authentication resources.
 
-## Security
+Check the deployed portal with small and multipart test files, a temporary network interruption, a canceled transfer, two same-name files, and separate accounts that cannot read one another's private prefix. Confirm receipts and S3 objects agree. Live AWS logs, CORS, identity-pool configuration, and a slow multi-gigabyte transfer still need checking in the deployed environment.
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+See [the upload audit](docs/upload-audit.md) for original failure paths and validation limits.
 
-## License
+Originally based on the AWS Amplify Storage Browser React+Vite starter. Licensed under MIT-0; see [LICENSE](LICENSE).
 
-This library is licensed under the MIT-0 License. See the LICENSE file.
-
-
-_These sample applications are provided as a reference to help get started easily and are not supported by AWS Support._
