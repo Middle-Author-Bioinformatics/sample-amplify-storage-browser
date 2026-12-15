@@ -45,3 +45,11 @@ A failed/interrupted result means the browser did not confirm completion. If a c
 Report recovery is a same-tab convenience, not permanent server-side audit logging or automatic continuation after browser restart. File data must be selected again after refresh. A paused multipart file occupies one queue slot until resumed or canceled.
 
 The backend change needs an Amplify backend deployment; a frontend-only deployment will not add cancellation permission or cleanup. Downstream downloaders that assume files live directly under `private/<identity>/` must traverse the new transfer folders recursively.
+
+## Deployment follow-up: auth/storage dependency cycle
+
+The first implementation used `authenticatedRole.addToPrincipalPolicy` for multipart cancellation. CDK placed that policy in auth's default role policy, which referenced the storage bucket. Storage's generated access policy already referenced the auth role. Together these references produced an auth/storage nested-stack cycle and prevented the CloudFormation changeset from being created.
+
+The cancellation grant is now an explicit `AWS::IAM::Policy` owned by the existing storage stack and attached to the authenticated role. Its permission remains limited to `s3:AbortMultipartUpload` under the caller's own private prefix. The existing bucket and lifecycle rule are unchanged by this correction.
+
+The original policy test used a single stack and missed the dependency problem. A new regression test synthesizes separate auth and storage nested stacks, including storage's pre-existing role grant. It reproduces the undeployable cycle before the fix and checks the corrected template for both explicit and implicit cross-stack references. This validates the template structure locally; a successful hosted deployment still needs to be confirmed in Amplify.
