@@ -102,14 +102,6 @@ body {
   font-size: 13px;
 }
 
-/* Make Amplify's drop area more prominent */
-
-.amplify-fileuploader__dropzone {
-  min-height: 220px;
-  border-width: 2px;
-  border-radius: 8px;
-}
-
 /* Footer */
 
 footer {
@@ -117,4 +109,50 @@ footer {
   padding: 25px;
   color: #8a9399;
   font-size: 12px;
+}
+
+.upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 30px 15px;
+  border: 2px dashed #a0abb5;
+  border-radius: 8px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.upload-dropzone p { margin: 0; font-size: 18px; }
+.upload-dropzone small { color: #53616d; }
+.upload-dropzone.is-dragging { border-color: #0073bb; background: #edf6ff; }
+.upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.upload-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 24px 0 12px; }
+.upload-counts { margin: 0; }
+.upload-alert { padding: 12px 16px; background: #fff7e8; border-left: 4px solid #a86a00; color: #614000; border-radius: 3px; }
+.upload-file-list { max-height: 520px; overflow: auto; border: 1px solid #d8dde1; border-radius: 6px; }
+.upload-file { padding: 15px; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e4e8ec; }
+.upload-file:last-child { border-bottom: 0; }
+.upload-file-details { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.upload-file-details strong { overflow-wrap: anywhere; }
+.upload-file-details span { color: #53616d; font-size: 13px; }
+.upload-file--succeeded { border-left: 4px solid #287740; }
+.upload-file--failed, .upload-file--interrupted { border-left: 4px solid #b43b31; }
+.upload-file progress { width: 100%; max-width: 420px; accent-color: #0073bb; }
+.upload-error { margin: 0; color: #932e27; font-size: 13px; overflow-wrap: anywhere; }
+.upload-report { margin-top: 26px; }
+.upload-report h3 { margin-bottom: 8px; }
+.upload-report > p { color: #53616d; font-size: 14px; }
+.upload-report textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 12px; border: 1px solid #a0abb5; border-radius: 5px; background: #f8fafc; color: #20252b; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.upload-report textarea:focus { outline: 2px solid #0073bb; outline-offset: 2px; }
+.copy-status { min-height: 20px; margin: 10px 0; }
+
+@media (max-width: 640px) {
+  .brand-bar { height: 115px; padding: 0 15px; }
+  .mab-logo { max-width: 100%; max-height: 95px; }
+  .header { margin-top: 20px; padding: 0 16px; align-items: flex-start; flex-direction: column; gap: 16px; }
+  .user-controls { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .upload-container { padding: 10px 16px 30px; }
+  .upload-card { padding: 20px 16px; }
+  .upload-file { flex-direction: column; }
 }
